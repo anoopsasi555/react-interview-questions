@@ -1,8 +1,9 @@
-# React.js Interview Questions & Answers (Modern Edition with Vite & Redux Toolkit)
+# React.js Interview Questions & Answers (React 19 Modern Edition)
 
 ## Table of Contents
 
 - [Core Concepts](#core-concepts)
+- [React 19 New Features](#react-19-new-features)
 - [Components & Props](#components--props)
 - [State & Lifecycle](#state--lifecycle)
 - [Hooks](#hooks)
@@ -17,37 +18,209 @@
 
 ---
 
+## React 19 New Features
+
+### 1. What are the major new features in React 19?
+React 19 introduces several significant improvements:
+- **React Compiler**: Automatic memoization and optimization
+- **Actions**: Simplified data handling with async transitions
+- **Document Metadata**: Built-in support for `<title>`, `<meta>`, and `<link>` tags
+- **Asset Loading**: Improved resource loading with preloading
+- **Web Components**: Enhanced compatibility
+- **Improved Hooks**: New `use()` hook and hook stability improvements
+
+### 2. Explain the React Compiler and how it works
+The React Compiler automatically optimizes React code by:
+- Automatically memoizing components and values
+- Reducing unnecessary re-renders
+- Optimizing hook dependencies
+- Working at compile time rather than runtime
+
+```jsx
+// Before React 19: Manual memoization
+const ExpensiveComponent = React.memo(({ data }) => {
+  const result = useMemo(() => expensiveCalculation(data), [data]);
+  return <div>{result}</div>;
+});
+
+// With React Compiler: Automatic optimization
+const ExpensiveComponent = ({ data }) => {
+  const result = expensiveCalculation(data); // Automatically memoized
+  return <div>{result}</div>;
+};
+```
+
+### 3. What are Actions in React 19?
+Actions provide a simplified way to handle data mutations and async operations:
+
+```jsx
+import { useActionState } from 'react';
+
+function UpdateForm() {
+  const [state, formAction, isPending] = useActionState(
+    async (previousState, formData) => {
+      const name = formData.get('name');
+      await updateName(name);
+      return { message: `Name updated to ${name}` };
+    },
+    { message: '' }
+  );
+
+  return (
+    <form action={formAction}>
+      <input name="name" />
+      <button type="submit" disabled={isPending}>
+        {isPending ? 'Updating...' : 'Update'}
+      </button>
+      {state.message && <p>{state.message}</p>}
+    </form>
+  );
+}
+```
+
+### 4. How does Document Metadata work in React 19?
+React 19 allows rendering `<title>`, `<meta>`, and `<link>` tags anywhere in components:
+
+```jsx
+function BlogPost({ post }) {
+  return (
+    <article>
+      <title>{post.title}</title>
+      <meta name="description" content={post.excerpt} />
+      <meta property="og:title" content={post.title} />
+      
+      <h1>{post.title}</h1>
+      <p>{post.content}</p>
+    </article>
+  );
+}
+```
+
+### 5. What is the new `use()` hook?
+The `use()` hook is a new primitive that can read resources like promises and context:
+
+```jsx
+import { use } from 'react';
+
+function UserProfile({ userPromise }) {
+  // Read from a promise
+  const user = use(userPromise);
+  
+  // Read from context (alternative to useContext)
+  const theme = use(ThemeContext);
+  
+  return (
+    <div className={theme}>
+      <h1>{user.name}</h1>
+      <p>{user.email}</p>
+    </div>
+  );
+}
+```
+
+### 6. How does asset loading work in React 19?
+React 19 improves resource loading with automatic preloading:
+
+```jsx
+import { prefetchDNS, preconnect, preload, preinit } from 'react-dom';
+
+function HomePage() {
+  // Preload critical resources
+  preload('/critical.css', { as: 'style' });
+  preinit('/important-script.js', { as: 'script' });
+  
+  return (
+    <div>
+      <h1>Welcome</h1>
+    </div>
+  );
+}
+```
+
+### 7. What are the improvements to Web Components support?
+React 19 has better Web Components integration:
+
+```jsx
+function MyComponent() {
+  return (
+    <div>
+      {/* Custom elements work better */}
+      <my-custom-element 
+        prop={value}
+        onCustomEvent={(e) => console.log(e.detail)}
+      >
+        Content
+      </my-custom-element>
+    </div>
+  );
+}
+```
+
+### 8. How does React 19 improve hydration?
+React 19 includes enhanced hydration with better error handling and performance:
+
+```jsx
+// Server
+import { renderToReadableStream } from 'react-dom/server';
+
+// Client
+import { hydrateRoot } from 'react-dom/client';
+
+// Enhanced hydration with better error recovery
+hydrateRoot(document.getElementById('root'), <App />);
+```
+
+### 9. What are the changes to ref handling in React 19?
+React 19 simplifies ref handling with the `ref` as a prop feature:
+
+```jsx
+function MyInput({ placeholder, ref }) {
+  return <input placeholder={placeholder} ref={ref} />;
+}
+
+// Usage - ref is passed as a regular prop
+<MyInput placeholder="Enter text" ref={inputRef} />
+```
+
+### 10. How does React 19 improve developer experience?
+- Better error messages with component stacks
+- Improved Strict Mode behaviors
+- Enhanced DevTools integration
+- Smoother debugging experience
+
+---
+
 ## Core Concepts
 
-### 1. What is React and what problems does it solve?
+### 11. What is React and what problems does it solve?
 React is a JavaScript library for building user interfaces, particularly single-page applications. It solves:
 - DOM manipulation complexity through Virtual DOM
 - Code organization through component-based architecture
 - State management challenges with unidirectional data flow
 - Performance issues with efficient re-rendering
 
-### 2. Explain the Virtual DOM and how it works
+### 12. Explain the Virtual DOM and how it works
 The Virtual DOM is a lightweight JavaScript object representing the real DOM. When state changes:
 1. React creates a new Virtual DOM tree
 2. Diffs it against the previous version (reconciliation)
 3. Identifies the minimal changes needed
 4. Updates only those parts of the real DOM
 
-### 3. What is JSX and how does it differ from HTML?
+### 13. What is JSX and how does it differ from HTML?
 JSX is a syntax extension that allows writing HTML-like code in JavaScript. Differences:
 - Uses `className` instead of `class`
 - Attributes use camelCase (`onClick`, not `onclick`)
 - Self-closing tags must end with `/` (`<img />`)
 - JavaScript expressions are embedded with `{}`
 
-### 4. Describe React's component-based architecture
+### 14. Describe React's component-based architecture
 React applications are built from components - reusable, self-contained pieces of UI. Benefits:
 - Reusability
 - Separation of concerns
 - Easier testing and maintenance
 - Better collaboration
 
-### 5. What is the difference between elements and components?
+### 15. What is the difference between elements and components?
 - **Elements**: Plain objects describing what should appear on screen
   ```jsx
   const element = <h1>Hello</h1>;
@@ -59,13 +232,13 @@ React applications are built from components - reusable, self-contained pieces o
   }
   ```
 
-### 6. Explain one-way data flow in React
+### 16. Explain one-way data flow in React
 Data flows from parent to child components via props. Children communicate with parents through callback functions passed as props. This unidirectional flow makes the application more predictable and easier to debug.
 
-### 7. What are synthetic events in React?
+### 17. What are synthetic events in React?
 Synthetic events are cross-browser wrappers around native browser events. They provide a consistent interface across different browsers and are pooled for performance.
 
-### 8. How does React handle forms?
+### 18. How does React handle forms?
 React uses controlled components where form data is handled by React state:
 ```jsx
 function MyForm() {
@@ -89,7 +262,7 @@ function MyForm() {
 }
 ```
 
-### 9. What are keys in React and why are they important?
+### 19. What are keys in React and why are they important?
 Keys help React identify which items have changed, been added, or removed. They should be stable, predictable, and unique among siblings.
 
 ```jsx
@@ -98,7 +271,7 @@ Keys help React identify which items have changed, been added, or removed. They 
 ))}
 ```
 
-### 10. What are fragments and why use them?
+### 20. What are fragments and why use them?
 Fragments let you group elements without adding extra DOM nodes:
 ```jsx
 function MyComponent() {
@@ -116,7 +289,7 @@ function MyComponent() {
 
 ## Components & Props
 
-### 11. What are the different ways to create components?
+### 21. What are the different ways to create components?
 1. **Function Components** (recommended):
    ```jsx
    function Welcome(props) {
@@ -140,7 +313,7 @@ function MyComponent() {
    };
    ```
 
-### 12. What are props and how are they used?
+### 22. What are props and how are they used?
 Props (properties) are read-only inputs to components. They are passed from parent to child and should not be modified by the child component.
 
 ```jsx
@@ -152,13 +325,13 @@ function Welcome(props) {
 <Welcome name="Sara" />
 ```
 
-### 13. What is prop drilling and how can it be avoided?
+### 23. What is prop drilling and how can it be avoided?
 Prop drilling is passing props through multiple layers of components. Solutions:
 - **Context API**: For global data
 - **Component Composition**: Pass components as props
 - **State Management Libraries**: Redux Toolkit, Zustand, etc.
 
-### 14. How to pass components as props?
+### 24. How to pass components as props?
 You can pass components as props using:
 ```jsx
 function Layout({ header, content }) {
@@ -177,7 +350,7 @@ function Layout({ header, content }) {
 />
 ```
 
-### 15. What are default props?
+### 25. What are default props?
 Default props provide fallback values for props that aren't passed:
 ```jsx
 function Welcome(props) {
@@ -189,7 +362,7 @@ Welcome.defaultProps = {
 };
 ```
 
-### 16. How to validate props with PropTypes?
+### 26. How to validate props with PropTypes?
 ```jsx
 import PropTypes from 'prop-types';
 
@@ -207,7 +380,7 @@ User.propTypes = {
 };
 ```
 
-### 17. What are the differences between function and class components?
+### 27. What are the differences between function and class components?
 | Aspect | Function Components | Class Components |
 |--------|---------------------|------------------|
 | Syntax | Simpler, less code | More verbose |
@@ -216,7 +389,7 @@ User.propTypes = {
 | this keyword | No | Yes |
 | Performance | Slightly better | Slightly worse |
 
-### 18. What are higher-order components (HOCs)?
+### 28. What are higher-order components (HOCs)?
 HOCs are functions that take a component and return a new component with enhanced functionality:
 ```jsx
 function withLogger(WrappedComponent) {
@@ -229,7 +402,7 @@ function withLogger(WrappedComponent) {
 const EnhancedComponent = withLogger(MyComponent);
 ```
 
-### 19. What is the children prop?
+### 29. What is the children prop?
 The `children` prop allows components to pass JSX content between their opening and closing tags:
 ```jsx
 function Card({ children }) {
@@ -243,7 +416,7 @@ function Card({ children }) {
 </Card>
 ```
 
-### 20. How to conditionally render components?
+### 30. How to conditionally render components?
 ```jsx
 function Greeting({ isLoggedIn, user }) {
   return (
@@ -263,10 +436,10 @@ function Greeting({ isLoggedIn, user }) {
 
 ## State & Lifecycle
 
-### 21. What is state in React?
+### 31. What is state in React?
 State is data that changes over time and affects a component's rendering. Unlike props, state is managed within the component.
 
-### 22. How to update state correctly?
+### 32. How to update state correctly?
 Never modify state directly. Use the setter function:
 ```jsx
 // Wrong
@@ -280,14 +453,14 @@ const [count, setCount] = useState(0);
 setCount(1);
 ```
 
-### 23. What is the difference between state and props?
+### 33. What is the difference between state and props?
 | Aspect | State | Props |
 |--------|-------|-------|
 | Mutability | Mutable | Immutable |
 | Scope | Internal to component | Passed from parent |
 | Purpose | Data that changes | Initial data, callbacks |
 
-### 24. Explain the component lifecycle in class components
+### 34. Explain the component lifecycle in class components
 Main lifecycle methods:
 1. **Mounting**: 
    - `constructor()`
@@ -309,7 +482,7 @@ Main lifecycle methods:
    - `static getDerivedStateFromError()`
    - `componentDidCatch()`
 
-### 25. What is the significance of keys in lists?
+### 35. What is the significance of keys in lists?
 Keys help React identify which items have changed, been added, or removed. They should be stable, predictable, and unique among siblings.
 
 ```jsx
@@ -318,7 +491,7 @@ Keys help React identify which items have changed, been added, or removed. They 
 ))}
 ```
 
-### 26. How to lift state up?
+### 36. How to lift state up?
 Lifting state up means moving shared state to the closest common ancestor:
 ```jsx
 function Parent() {
@@ -333,7 +506,7 @@ function Parent() {
 }
 ```
 
-### 27. What are controlled vs uncontrolled components?
+### 37. What are controlled vs uncontrolled components?
 - **Controlled**: Form data handled by React state
   ```jsx
   <input value={value} onChange={handleChange} />
@@ -343,7 +516,7 @@ function Parent() {
   <input ref={inputRef} defaultValue="hello" />
   ```
 
-### 28. How to handle side effects in components?
+### 38. How to handle side effects in components?
 Use `useEffect` Hook for side effects:
 ```jsx
 useEffect(() => {
@@ -357,7 +530,7 @@ useEffect(() => {
 }, [props.source]); // Dependency array
 ```
 
-### 29. What is the context API and when to use it?
+### 39. What is the context API and when to use it?
 Context provides a way to pass data through the component tree without prop drilling. Use it for global data like themes, authentication, etc.
 
 ```jsx
@@ -377,7 +550,7 @@ function Toolbar() {
 }
 ```
 
-### 30. How to optimize component rendering?
+### 40. How to optimize component rendering?
 - Use `React.memo()` for functional components
 - Use `PureComponent` for class components
 - Implement `shouldComponentUpdate()`
@@ -387,10 +560,10 @@ function Toolbar() {
 
 ## Hooks
 
-### 31. What are React Hooks?
+### 41. What are React Hooks?
 Hooks are functions that let you use state and other React features in functional components. They were introduced in React 16.8.
 
-### 32. Explain the useState Hook
+### 42. Explain the useState Hook
 `useState` adds state to functional components:
 ```jsx
 function Counter() {
@@ -407,7 +580,7 @@ function Counter() {
 }
 ```
 
-### 33. Explain the useEffect Hook
+### 43. Explain the useEffect Hook
 `useEffect` handles side effects in functional components:
 ```jsx
 function DataFetcher({ userId }) {
@@ -421,11 +594,11 @@ function DataFetcher({ userId }) {
 }
 ```
 
-### 34. What are the rules of Hooks?
+### 44. What are the rules of Hooks?
 1. Only call Hooks at the top level (not in loops, conditions, or nested functions)
 2. Only call Hooks from React function components or custom Hooks
 
-### 35. How to create custom Hooks?
+### 45. How to create custom Hooks?
 Custom Hooks are JavaScript functions whose name starts with "use" and that may call other Hooks:
 ```jsx
 function useLocalStorage(key, initialValue) {
@@ -442,7 +615,7 @@ function useLocalStorage(key, initialValue) {
 }
 ```
 
-### 36. Explain the useContext Hook
+### 46. Explain the useContext Hook
 `useContext` accepts a context object and returns the current context value:
 ```jsx
 const ThemeContext = React.createContext('light');
@@ -453,7 +626,7 @@ function ThemedButton() {
 }
 ```
 
-### 37. Explain the useReducer Hook
+### 47. Explain the useReducer Hook
 `useReducer` is an alternative to `useState` for complex state logic:
 ```jsx
 function reducer(state, action) {
@@ -480,7 +653,7 @@ function Counter() {
 }
 ```
 
-### 38. Explain the useCallback Hook
+### 48. Explain the useCallback Hook
 `useCallback` returns a memoized callback function:
 ```jsx
 function Parent({ userId }) {
@@ -492,7 +665,7 @@ function Parent({ userId }) {
 }
 ```
 
-### 39. Explain the useMemo Hook
+### 49. Explain the useMemo Hook
 `useMemo` returns a memoized value:
 ```jsx
 function ExpensiveComponent({ a, b }) {
@@ -504,7 +677,7 @@ function ExpensiveComponent({ a, b }) {
 }
 ```
 
-### 40. Explain the useRef Hook
+### 50. Explain the useRef Hook
 `useRef` returns a mutable ref object whose `.current` property is initialized to the passed argument:
 ```jsx
 function TextInput() {
@@ -523,7 +696,7 @@ function TextInput() {
 }
 ```
 
-### 41. Explain the useImperativeHandle Hook
+### 51. Explain the useImperativeHandle Hook
 `useImperativeHandle` customizes the instance value that is exposed when using `ref`:
 ```jsx
 function FancyInput(props, ref) {
@@ -542,7 +715,7 @@ function FancyInput(props, ref) {
 FancyInput = forwardRef(FancyInput);
 ```
 
-### 42. Explain the useLayoutEffect Hook
+### 52. Explain the useLayoutEffect Hook
 `useLayoutEffect` has the same signature as `useEffect`, but it fires synchronously after all DOM mutations:
 ```jsx
 function Tooltip() {
@@ -557,7 +730,7 @@ function Tooltip() {
 }
 ```
 
-### 43. How to test components that use Hooks?
+### 53. How to test components that use Hooks?
 Use React Testing Library to test components with Hooks:
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -571,12 +744,12 @@ test('increments counter', () => {
 });
 ```
 
-### 44. What are the limitations of Hooks?
+### 54. What are the limitations of Hooks?
 - Hooks can't be called conditionally or in loops
 - Hooks only work in functional components
 - Some patterns from class components don't translate directly
 
-### 45. How to replace lifecycle methods with Hooks?
+### 55. How to replace lifecycle methods with Hooks?
 | Class Lifecycle | Hook Equivalent |
 |-----------------|-----------------|
 | componentDidMount | useEffect with empty dependency array |
@@ -588,7 +761,7 @@ test('increments counter', () => {
 
 ## Performance Optimization
 
-### 46. How to optimize React application performance?
+### 56. How to optimize React application performance?
 - Use React.memo for component memoization
 - Implement shouldComponentUpdate in class components
 - Use useMemo and useCallback Hooks
@@ -596,7 +769,7 @@ test('increments counter', () => {
 - Virtualize long lists with react-window
 - Avoid unnecessary re-renders
 
-### 47. What is React.memo and when to use it?
+### 57. What is React.memo and when to use it?
 `React.memo` is a higher-order component that memoizes functional components:
 ```jsx
 const MyComponent = React.memo(function MyComponent(props) {
@@ -605,7 +778,7 @@ const MyComponent = React.memo(function MyComponent(props) {
 });
 ```
 
-### 48. How does useCallback help with performance?
+### 58. How does useCallback help with performance?
 `useCallback` returns a memoized callback, preventing unnecessary re-renders of child components:
 ```jsx
 function Parent() {
@@ -619,7 +792,7 @@ function Parent() {
 }
 ```
 
-### 49. How does useMemo help with performance?
+### 59. How does useMemo help with performance?
 `useMemo` memoizes expensive calculations:
 ```jsx
 function ExpensiveComponent({ a, b }) {
@@ -629,7 +802,7 @@ function ExpensiveComponent({ a, b }) {
 }
 ```
 
-### 50. What is code splitting and how to implement it?
+### 60. What is code splitting and how to implement it?
 Code splitting divides your bundle into smaller chunks that load on demand. Implement with `React.lazy` and `Suspense`:
 ```jsx
 const LazyComponent = React.lazy(() => import('./LazyComponent'));
@@ -643,7 +816,7 @@ function App() {
 }
 ```
 
-### 51. How to virtualize long lists?
+### 61. How to virtualize long lists?
 Use libraries like `react-window` to render only visible items:
 ```jsx
 import { FixedSizeList as List } from 'react-window';
@@ -663,29 +836,29 @@ function MyList({ items }) {
 }
 ```
 
-### 52. How to identify performance bottlenecks?
+### 62. How to identify performance bottlenecks?
 - Use React DevTools Profiler
 - Browser performance tools
 - Console.time and console.timeEnd
 - React's production build for accurate measurements
 
-### 53. What is the significance of the key prop in performance?
+### 63. What is the significance of the key prop in performance?
 Proper keys help React identify elements efficiently during reconciliation, minimizing DOM operations and improving performance.
 
-### 54. How to avoid common performance pitfalls?
+### 64. How to avoid common performance pitfalls?
 - Avoid inline function definitions in render
 - Avoid inline object literals in render
 - Use appropriate memoization techniques
 - Implement proper list virtualization
 
-### 55. What is windowing and why is it important?
+### 65. What is windowing and why is it important?
 Windowing (or virtualization) renders only the visible portion of a large list, significantly improving performance for long lists.
 
 ---
 
 ## Routing
 
-### 56. What is React Router and how does it work?
+### 66. What is React Router and how does it work?
 React Router is the standard routing library for React. It enables navigation between views of different components:
 ```jsx
 import { BrowserRouter, Route, Switch } from 'react-router-dom';
@@ -703,7 +876,7 @@ function App() {
 }
 ```
 
-### 57. How to handle programmatic navigation?
+### 67. How to handle programmatic navigation?
 Use the `useHistory` Hook for programmatic navigation:
 ```jsx
 import { useHistory } from 'react-router-dom';
@@ -720,7 +893,7 @@ function LoginButton() {
 }
 ```
 
-### 58. How to pass data between routes?
+### 68. How to pass data between routes?
 1. **URL Parameters**: 
    ```jsx
    <Route path="/users/:userId" component={User} />
@@ -739,7 +912,7 @@ function LoginButton() {
    // Access with location.state
    ```
 
-### 59. How to implement protected routes?
+### 69. How to implement protected routes?
 Create a wrapper component that checks authentication:
 ```jsx
 function ProtectedRoute({ component: Component, ...rest }) {
@@ -756,7 +929,7 @@ function ProtectedRoute({ component: Component, ...rest }) {
 }
 ```
 
-### 60. How to handle 404 pages?
+### 70. How to handle 404 pages?
 Add a catch-all route at the end of your Switch:
 ```jsx
 <Switch>
@@ -770,7 +943,7 @@ Add a catch-all route at the end of your Switch:
 
 ## State Management (Redux Toolkit)
 
-### 61. What is Redux Toolkit and why is it preferred over plain Redux?
+### 71. What is Redux Toolkit and why is it preferred over plain Redux?
 Redux Toolkit (RTK) is the official, opinionated, batteries-included toolset for efficient Redux development. It's preferred because:
 - Reduces boilerplate code significantly
 - Provides better defaults and best practices out of the box
@@ -778,7 +951,7 @@ Redux Toolkit (RTK) is the official, opinionated, batteries-included toolset for
 - Has built-in support for Immer for immutable updates
 - Includes Redux DevTools Extension setup by default
 
-### 62. How do you create a store with Redux Toolkit?
+### 72. How do you create a store with Redux Toolkit?
 ```jsx
 import { configureStore } from '@reduxjs/toolkit';
 import counterReducer from './counterSlice';
@@ -800,7 +973,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 );
 ```
 
-### 63. What is createSlice and how do you use it?
+### 73. What is createSlice and how do you use it?
 `createSlice` automatically generates action creators and action types based on reducer functions:
 ```jsx
 import { createSlice } from '@reduxjs/toolkit';
@@ -819,7 +992,7 @@ export const { increment, decrement, incrementByAmount } = counterSlice.actions;
 export default counterSlice.reducer;
 ```
 
-### 64. How do you handle async actions with createAsyncThunk?
+### 74. How do you handle async actions with createAsyncThunk?
 ```jsx
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
@@ -851,7 +1024,7 @@ const usersSlice = createSlice({
 });
 ```
 
-### 65. How do you use RTK Query for data fetching?
+### 75. How do you use RTK Query for data fetching?
 RTK Query is included in Redux Toolkit for data fetching:
 ```jsx
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
@@ -872,7 +1045,7 @@ export const apiSlice = createApi({
 export const { useGetUsersQuery, useGetUserQuery } = apiSlice;
 ```
 
-### 66. How do you connect components to Redux Toolkit store?
+### 76. How do you connect components to Redux Toolkit store?
 Using React-Redux hooks:
 ```jsx
 import { useSelector, useDispatch } from 'react-redux';
@@ -891,7 +1064,7 @@ function Counter() {
 }
 ```
 
-### 67. What are the advantages of using Immer in Redux Toolkit?
+### 77. What are the advantages of using Immer in Redux Toolkit?
 Immer allows you to write "mutative" logic that becomes immutable updates:
 ```jsx
 const todosSlice = createSlice({
@@ -912,7 +1085,7 @@ const todosSlice = createSlice({
 });
 ```
 
-### 68. How do you handle side effects with Redux Toolkit?
+### 78. How do you handle side effects with Redux Toolkit?
 Using `createAsyncThunk` for async logic or middleware like `redux-saga`/`redux-observable` for complex scenarios:
 ```jsx
 export const fetchPosts = createAsyncThunk(
@@ -928,7 +1101,7 @@ export const fetchPosts = createAsyncThunk(
 );
 ```
 
-### 69. How do you set up Redux DevTools with Redux Toolkit?
+### 79. How do you set up Redux DevTools with Redux Toolkit?
 Redux DevTools are configured automatically by `configureStore`:
 ```jsx
 const store = configureStore({
@@ -939,7 +1112,7 @@ const store = configureStore({
 });
 ```
 
-### 70. What are alternatives to Redux Toolkit?
+### 80. What are alternatives to Redux Toolkit?
 - **Zustand**: Minimalist state management
 - **Jotai**: Atomic state management
 - **Recoil**: State management by Facebook
@@ -950,7 +1123,7 @@ const store = configureStore({
 
 ## Vite & Modern Tooling
 
-### 71. What is Vite and why is it better than Create React App?
+### 81. What is Vite and why is it better than Create React App?
 Vite is a build tool that provides:
 - Faster cold starts and hot module replacement (HMR)
 - Native ES modules during development
@@ -959,7 +1132,7 @@ Vite is a build tool that provides:
 - Smaller bundle sizes
 - Out-of-the-box TypeScript support
 
-### 72. How do you create a React app with Vite?
+### 82. How do you create a React app with Vite?
 ```bash
 npm create vite@latest my-react-app -- --template react
 # or
@@ -972,7 +1145,7 @@ npm install
 npm run dev
 ```
 
-### 73. What's the project structure of a Vite React app?
+### 83. What's the project structure of a Vite React app?
 ```
 my-react-app/
 ├── public/
@@ -990,7 +1163,7 @@ my-react-app/
 └── eslint.config.js
 ```
 
-### 74. How do you configure environment variables in Vite?
+### 84. How do you configure environment variables in Vite?
 Vite uses `.env` files with `VITE_` prefix:
 ```env
 VITE_API_URL=https://api.example.com
@@ -1001,7 +1174,7 @@ const apiUrl = import.meta.env.VITE_API_URL;
 const appTitle = import.meta.env.VITE_APP_TITLE;
 ```
 
-### 75. How do you add plugins to Vite?
+### 85. How do you add plugins to Vite?
 In `vite.config.js`:
 ```jsx
 import { defineConfig } from 'vite';
@@ -1020,7 +1193,7 @@ export default defineConfig({
 });
 ```
 
-### 76. How do you handle routing in a Vite React app?
+### 86. How do you handle routing in a Vite React app?
 Install and use React Router:
 ```bash
 npm install react-router-dom
@@ -1040,7 +1213,7 @@ function App() {
 }
 ```
 
-### 77. How do you set up testing in a Vite React app?
+### 87. How do you set up testing in a Vite React app?
 Vite works with Vitest (recommended) or Jest:
 ```bash
 npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom
@@ -1060,7 +1233,7 @@ export default defineConfig({
 });
 ```
 
-### 78. How do you optimize production builds with Vite?
+### 88. How do you optimize production builds with Vite?
 Vite automatically optimizes builds, but you can customize:
 ```jsx
 // vite.config.js
@@ -1079,7 +1252,7 @@ export default defineConfig({
 });
 ```
 
-### 79. How do you deploy a Vite React app?
+### 89. How do you deploy a Vite React app?
 Vite apps can be deployed to various platforms:
 ```bash
 # Build the app
@@ -1089,7 +1262,7 @@ npm run build
 # Deploy to Netlify, Vercel, GitHub Pages, etc.
 ```
 
-### 80. What are the main differences between Vite and Create React App?
+### 90. What are the main differences between Vite and Create React App?
 | Feature | Vite | Create React App |
 |---------|------|------------------|
 | Dev Server | Native ESM, faster | Webpack dev server |
@@ -1103,7 +1276,7 @@ npm run build
 
 ## Testing with Vitest
 
-### 81. How do you set up Vitest with Vite React app?
+### 91. How do you set up Vitest with Vite React app?
 ```bash
 npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event
 ```
@@ -1131,7 +1304,7 @@ expect.extend(matchers);
 afterEach(cleanup);
 ```
 
-### 82. How do you test components with Vitest?
+### 92. How do you test components with Vitest?
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
@@ -1153,7 +1326,7 @@ describe('Button', () => {
 });
 ```
 
-### 83. How do you mock API calls in Vitest?
+### 93. How do you mock API calls in Vitest?
 ```jsx
 import { vi } from 'vitest';
 
@@ -1170,7 +1343,7 @@ global.fetch = vi.fn(() =>
 );
 ```
 
-### 84. How do you test async components with Vitest?
+### 94. How do you test async components with Vitest?
 ```jsx
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
@@ -1191,7 +1364,7 @@ describe('AsyncComponent', () => {
 });
 ```
 
-### 85. How do you test Redux Toolkit slices with Vitest?
+### 95. How do you test Redux Toolkit slices with Vitest?
 ```jsx
 import { describe, it, expect } from 'vitest';
 import counterReducer, { increment, decrement } from './counterSlice';
@@ -1213,7 +1386,7 @@ describe('counter slice', () => {
 });
 ```
 
-### 86. How do you test components with React Router in Vitest?
+### 96. How do you test components with React Router in Vitest?
 ```jsx
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
@@ -1234,7 +1407,7 @@ describe('Navigation', () => {
 });
 ```
 
-### 87. How do you test components with Context in Vitest?
+### 97. How do you test components with Context in Vitest?
 ```jsx
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
@@ -1254,7 +1427,7 @@ describe('ThemedComponent', () => {
 });
 ```
 
-### 88. How do you test custom Hooks with Vitest?
+### 98. How do you test custom Hooks with Vitest?
 ```jsx
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
@@ -1273,7 +1446,7 @@ describe('useCounter', () => {
 });
 ```
 
-### 89. How do you test error boundaries with Vitest?
+### 99. How do you test error boundaries with Vitest?
 ```jsx
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
@@ -1296,7 +1469,7 @@ describe('ErrorBoundary', () => {
 });
 ```
 
-### 90. How do you generate code coverage reports with Vitest?
+### 100. How do you generate code coverage reports with Vitest?
 ```jsx
 // vitest.config.js
 import { defineConfig } from 'vitest/config';
@@ -1319,7 +1492,7 @@ npm test -- --coverage
 
 ## Advanced Patterns
 
-### 91. What are render props?
+### 101. What are render props?
 Render props is a pattern where a component receives a function as a prop that returns React elements:
 ```jsx
 function MouseTracker({ render }) {
@@ -1342,7 +1515,7 @@ function MouseTracker({ render }) {
 )} />
 ```
 
-### 92. What is the compound components pattern?
+### 102. What is the compound components pattern?
 Compound components are components that work together as a group:
 ```jsx
 function Tabs({ children }) {
@@ -1372,7 +1545,7 @@ function Tab({ isActive, onSelect, children }) {
 </Tabs>
 ```
 
-### 93. What is the provider pattern?
+### 103. What is the provider pattern?
 The provider pattern uses React Context to provide data to components deep in the tree:
 ```jsx
 const ThemeContext = React.createContext();
@@ -1401,7 +1574,7 @@ function useTheme() {
 }
 ```
 
-### 94. What are error boundaries?
+### 104. What are error boundaries?
 Error boundaries are React components that catch JavaScript errors anywhere in their child component tree:
 ```jsx
 class ErrorBoundary extends React.Component {
@@ -1433,7 +1606,7 @@ class ErrorBoundary extends React.Component {
 </ErrorBoundary>
 ```
 
-### 95. How to implement code splitting?
+### 105. How to implement code splitting?
 Use `React.lazy` and `Suspense` for code splitting:
 ```jsx
 const LazyComponent = React.lazy(() => import('./LazyComponent'));
@@ -1447,7 +1620,7 @@ function App() {
 }
 ```
 
-### 96. What are portals and when to use them?
+### 106. What are portals and when to use them?
 Portals let you render children into a DOM node that exists outside the DOM hierarchy of the parent component. Useful for modals, tooltips, etc.
 
 ```jsx
@@ -1459,14 +1632,14 @@ function Modal({ children }) {
 }
 ```
 
-### 97. How to handle accessibility in React?
+### 107. How to handle accessibility in React?
 - Use semantic HTML elements
 - Add ARIA attributes when needed
 - Manage focus properly
 - Support keyboard navigation
 - Test with screen readers
 
-### 98. What is server-side rendering (SSR) and how to implement it?
+### 108. What is server-side rendering (SSR) and how to implement it?
 SSR renders React components on the server and sends HTML to the client. Implement with frameworks like Next.js or custom setups with `ReactDOMServer`:
 ```jsx
 import { renderToString } from 'react-dom/server';
@@ -1474,7 +1647,7 @@ import { renderToString } from 'react-dom/server';
 const html = renderToString(<App />);
 ```
 
-### 99. What is static site generation (SSG)?
+### 109. What is static site generation (SSG)?
 SSG pre-renders pages at build time. Next.js supports SSG with `getStaticProps`:
 ```jsx
 export async function getStaticProps() {
@@ -1489,7 +1662,7 @@ function Page({ data }) {
 }
 ```
 
-### 100. How to implement internationalization (i18n)?
+### 110. How to implement internationalization (i18n)?
 Use libraries like `react-i18next`:
 ```jsx
 import { useTranslation } from 'react-i18next';
@@ -1512,13 +1685,13 @@ function MyComponent() {
 
 ## Security
 
-### 101. How to prevent XSS attacks in React?
+### 111. How to prevent XSS attacks in React?
 - Use JSX escaping (automatic)
 - Avoid `dangerouslySetInnerHTML` when possible
 - Sanitize user input with libraries like DOMPurify
 - Validate and sanitize data from external sources
 
-### 102. How to safely use dangerouslySetInnerHTML?
+### 112. How to safely use dangerouslySetInnerHTML?
 Always sanitize HTML before using `dangerouslySetInnerHTML`:
 ```jsx
 import DOMPurify from 'dompurify';
@@ -1530,50 +1703,50 @@ function MyComponent({ htmlContent }) {
 }
 ```
 
-### 103. How to secure API calls?
+### 113. How to secure API calls?
 - Use HTTPS for all API calls
 - Implement proper authentication (JWT, OAuth)
 - Validate and sanitize API responses
 - Use CORS properly
 - Implement rate limiting on the server
 
-### 104. How to handle authentication securely?
+### 114. How to handle authentication securely?
 - Store tokens in HTTP-only cookies
 - Use secure and same-site cookie attributes
 - Implement token refresh mechanisms
 - Use context or state management for auth state
 - Protect routes on both client and server
 
-### 105. How to prevent CSRF attacks?
+### 115. How to prevent CSRF attacks?
 - Use anti-CSRF tokens
 - Implement same-site cookie attributes
 - Validate request origins
 - Use frameworks with built-in CSRF protection
 
-### 106. How to secure sensitive data in React apps?
+### 116. How to secure sensitive data in React apps?
 - Never store secrets in client-side code
 - Use environment variables for configuration
 - Implement proper access controls
 - Use encryption for sensitive data
 
-### 107. How to implement content security policy (CSP)?
+### 117. How to implement content security policy (CSP)?
 Configure CSP headers on your server:
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline';
 ```
 
-### 108. How to prevent JSON hijacking?
+### 118. How to prevent JSON hijacking?
 - Prefix JSON responses with `)]}',\n`
 - Use proper Content-Type headers
 - Implement CSRF protection
 
-### 109. How to handle file uploads securely?
+### 119. How to handle file uploads securely?
 - Validate file types and sizes on client and server
 - Scan files for malware
 - Store files securely with proper access controls
 - Use signed URLs for direct uploads to cloud storage
 
-### 110. How to implement secure communication between components?
+### 120. How to implement secure communication between components?
 - Validate all data passed through props and context
 - Use TypeScript for type safety
 - Implement proper error boundaries
@@ -1583,7 +1756,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline';
 
 ## Architecture & Best Practices
 
-### 111. How to structure a React application?
+### 121. How to structure a React application?
 Common patterns:
 ```
 src/
@@ -1598,57 +1771,57 @@ src/
   assets/         # Images, fonts, etc.
 ```
 
-### 112. What are component design patterns?
+### 122. What are component design patterns?
 - Presentational vs Container components
 - Compound components
 - Higher-order components
 - Render props
 - Custom hooks
 
-### 113. How to manage application state?
+### 123. How to manage application state?
 - Local state (useState)
 - Lifted state (shared between components)
 - Context API (global state)
 - State management libraries (Redux Toolkit, etc.)
 
-### 114. How to handle side effects?
+### 124. How to handle side effects?
 - useEffect Hook
 - Custom hooks
 - Redux middleware (thunk, saga, etc.)
 - React Query or SWR for data fetching
 
-### 115. How to optimize bundle size?
+### 125. How to optimize bundle size?
 - Code splitting with React.lazy
 - Tree shaking
 - Bundle analysis with webpack-bundle-analyzer
 - Compression and minification
 - Externalizing dependencies
 
-### 116. How to implement error handling?
+### 126. How to implement error handling?
 - Error boundaries for UI errors
 - Try/catch for JavaScript errors
 - Proper API error handling
 - Global error reporting (Sentry, etc.)
 
-### 117. How to implement logging and monitoring?
+### 127. How to implement logging and monitoring?
 - Console logging in development
 - Service like Sentry for error tracking
 - Analytics for user behavior
 - Performance monitoring
 
-### 118. How to handle configuration?
+### 128. How to handle configuration?
 - Environment variables
 - Configuration files
 - Feature flags
 - Runtime configuration
 
-### 119. How to implement internationalization?
+### 129. How to implement internationalization?
 - Libraries like react-i18next
 - Content management systems
 - Translation workflows
 - RTL (right-to-left) support
 
-### 120. What are React best practices?
+### 130. What are React best practices?
 - Use functional components and hooks
 - Keep components small and focused
 - Use proper key props in lists
